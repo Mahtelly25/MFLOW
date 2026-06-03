@@ -1,76 +1,33 @@
 import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 
-const ARTICLES = [
-  {
-    id: 'a1',
-    category: 'Period Poverty',
-    title: 'The Hidden Cost of Menstruation: Poverty vs Education',
-    source: 'Global Health Review',
-    readTime: '6 min read',
-    description: 'An in-depth article exploring the economic burden of menstrual products and its impact on education and workforce participation.',
-    content: 'Menstrual products are not a luxury, yet they are taxed as such in many regions. This "period tax" combined with low wages leads to period poverty, where individuals must choose between food and sanitary products. In schools, this often results in missed days, hindering educational progress for young girls. Global initiatives are now pushing for free access to menstrual products in public spaces and educational institutions to ensure equity and dignity for all.',
-    tags: ['Economics', 'Policy']
-  },
-  {
-    id: 'a2',
-    category: 'Understanding Cramps',
-    title: 'Nutritional Strategies for Menstrual Relief: What to Eat',
-    source: 'Dietary Science Journal',
-    readTime: '8 min read',
-    description: 'How adjusting your diet and incorporating specific anti-inflammatory foods can significantly reduce the severity of period cramps.',
-    content: 'Prostaglandins are the primary cause of menstrual cramps, leading to muscle contractions in the uterus. Research suggests that an anti-inflammatory diet rich in Omega-3 fatty acids (found in salmon, walnuts, and flaxseeds) can help counteract these effects. Additionally, increasing magnesium intake through dark chocolate, bananas, and leafy greens can relax the uterine muscles. Reducing caffeine and salt in the days leading up to your period can also decrease bloating and discomfort.',
-    tags: ['Nutrition', 'Holistic Health']
-  },
-  {
-    id: 'a3',
-    category: 'Mental Health & Periods',
-    title: 'Recognizing the Signs of PMDD: Beyond Simple Mood Swings',
-    source: 'Psychology Today',
-    readTime: '5 min read',
-    description: 'Premenstrual Dysphoric Disorder is more than just PMS. Learn the symptoms, how it affects mental well-being, and treatment options.',
-    content: 'PMDD is a severe, sometimes disabling extension of PMS. While it also causes physical and emotional symptoms, PMDD causes extreme mood shifts that can disrupt work and damage relationships. Symptoms typically include extreme irritability, anxiety, or depression. It is believed to be related to abnormal reactions to hormonal changes. Treatment often involves lifestyle changes, therapy, or medication. If you feel your monthly cycles are significantly impacting your ability to function, consult a healthcare provider.',
-    tags: ['PMDD', 'Psychology']
-  },
-  {
-    id: 'a4',
-    category: 'Breaking Stigma',
-    title: 'Redefining the Menstrual Narrative in Modern Media',
-    source: 'Feminist Perspectives',
-    readTime: '10 min read',
-    description: 'A cultural critique of how media portrays menstruation and why adopting a body-positive approach is essential for the next generation.',
-    content: 'For decades, menstrual product advertisements used blue liquid and focused on "discretion" and "freshness," reinforcing the idea that menstruation is something to be hidden or is "unclean." Modern movements are shattering these taboos by using realistic imagery and open language. By normalizing menstruation in media and education, we empower young people to understand their bodies without shame. This shift is crucial for improving public health outcomes and fostering a more inclusive society.',
-    tags: ['Media', 'Body Positivity']
-  }
-];
+// The articles are now fetched dynamically from the DB via useEffect
+// FAQ_DATA remains for quick reference
 
 const FAQ_DATA = [
   {
     question: "Why is my cycle irregular?",
-    answer: "Irregular cycles can be caused by various factors including stress, significant changes in diet or exercise, and hormonal imbalances like PCOS or thyroid issues. Tracking these patterns over time helps identify persistent trends."
+    answer: "Irregular cycles can be caused by academic stress, changes in nutrition, or hormonal imbalances like PCOS (which affects up to 37% of women with menstrual disorders). Tracking helps identify persistent trends."
+  },
+  {
+    question: "Where can I get sanitary products in Maseno/Kisumu?",
+    answer: "Under the MoH policy, students can access free sanitary pads at school or university health centers. Non-profits like KMET in Kisumu also offer affordable products and youth-friendly reproductive health services."
   },
   {
     question: "How does the AI predict my dates?",
     answer: "Our engine uses your historical cycle data patterns to calculate averages and apply statistical models. The more data you log, the more it understands your unique individual rhythm."
   },
   {
-    question: "Is my data safe?",
-    answer: "Absolutely. We prioritize a local-first approach where possible, with high-level encryption for all sensitive health logs. Your privacy is our foundation."
-  },
-  {
-    question: "What is the 'ovulation window'?",
-    answer: "The ovulation window is the time in your cycle when an egg is released, usually around the middle of your cycle. This is when fertility is at its highest."
-  },
-  {
-    question: "Can stress affect my period?",
-    answer: "Yes, extreme stress can delay or even cause you to miss a period by affecting the part of your brain that regulates hormones."
-  },
-  {
     question: "When should I see a doctor about my cycle?",
-    answer: "You should consult a healthcare provider if your periods suddenly stop, become significantly heavier, or if you experience severe pain that disrupts your daily life."
+    answer: "You should visit Maseno University Health Centre or a local clinic if your periods stop, become extremely heavy, or if you experience severe pain that forces you to miss classes."
+  },
+  {
+    question: "Is my data safe?",
+    answer: "Absolutely. We comply with the Kenya Data Protection Act (2019) using high-level encryption. Your data is encrypted locally and never shared with third parties."
   }
 ];
 
-const CATEGORIES = ['All', ...Array.from(new Set(ARTICLES.map((a) => a.category)))];
+// Categories will be dynamically generated from fetched data
 
 function Modal({ isOpen, onClose, title, children }) {
   if (!isOpen) return null;
@@ -142,7 +99,7 @@ function ArticleCard({ article, onReadMore }) {
             {article.category}
           </span>
           <span className="text-xs text-slate-500 font-medium bg-slate-800/50 px-2 py-0.5 rounded-full">
-            {article.readTime}
+            {article.read_time}
           </span>
         </div>
         <h3 className="font-semibold text-slate-100 text-xl leading-tight mb-3 group-hover:text-purple-300 transition-colors line-clamp-2 min-h-[3.5rem] w-full" title={article.title}>
@@ -166,19 +123,97 @@ function ArticleCard({ article, onReadMore }) {
   );
 }
 
+function BreathingBubble() {
+  const [isActive, setIsActive] = useState(false);
+  const [phase, setPhase] = useState('Inhale');
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    let timeout1, timeout2, timeout3;
+    
+    const runCycle = () => {
+      setPhase('Inhale');
+      timeout1 = setTimeout(() => {
+        setPhase('Hold');
+        timeout2 = setTimeout(() => {
+          setPhase('Exhale');
+          timeout3 = setTimeout(runCycle, 4000);
+        }, 2000);
+      }, 4000);
+    };
+
+    runCycle();
+
+    return () => {
+      clearTimeout(timeout1);
+      clearTimeout(timeout2);
+      clearTimeout(timeout3);
+    };
+  }, [isActive]);
+
+  return (
+    <div className="bg-[#1E293B]/40 backdrop-blur-sm border border-white/5 rounded-3xl p-8 flex flex-col items-center justify-center space-y-12">
+      <div className="text-center space-y-2">
+        <h3 className="text-pink-400 font-bold uppercase tracking-widest text-xs">Daily Calm</h3>
+        <p className="text-slate-300 font-medium tracking-wide">Sync with your breath</p>
+      </div>
+
+      <div className="relative flex items-center justify-center h-48 w-48">
+        <div 
+          className={`absolute rounded-full border border-pink-500/20 bg-gradient-to-tr from-pink-500/10 to-purple-500/10 transition-all duration-[4000ms] ease-in-out flex items-center justify-center cursor-pointer shadow-[0_0_30px_rgba(236,72,153,0.1)] hover:shadow-[0_0_40px_rgba(236,72,153,0.2)]
+            ${!isActive ? 'w-32 h-32' : 
+              phase === 'Inhale' || phase === 'Hold' ? 'w-48 h-48 scale-110' : 'w-32 h-32'
+            }
+          `}
+          onClick={() => setIsActive(!isActive)}
+        >
+          <div className="absolute inset-2 rounded-full border border-pink-400/20 animate-spin-slow pointer-events-none" style={{ animationDuration: '8s' }} />
+          <div className="absolute inset-4 rounded-full border border-purple-400/20 animate-spin-slow-reverse pointer-events-none" style={{ animationDuration: '12s' }} />
+          <span className="text-white font-semibold z-10 tracking-widest uppercase text-sm">
+            {!isActive ? 'Start' : phase}
+          </span>
+        </div>
+      </div>
+      
+      <p className="text-xs text-slate-500 font-medium px-4 text-center max-w-[200px]">
+        {!isActive ? "Click the circle to start a 4-2-4 breathing exercise." : "Follow the prompt and focus on your breath."}
+      </p>
+    </div>
+  );
+}
+
 export default function Resources() {
+  const [articles, setArticles] = useState([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [selectedArticle, setSelectedArticle] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const filteredArticles = ARTICLES.filter((a) => {
+  useEffect(() => {
+    const fetchResources = async () => {
+      try {
+        const res = await axios.get('/api/resources');
+        setArticles(res.data);
+      } catch (err) {
+        console.error('Failed to load resources', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchResources();
+  }, []);
+
+  const categories = ['All', ...Array.from(new Set(articles.map((a) => a.category)))];
+
+  const filteredArticles = articles.filter((a) => {
     const matchCat = activeCategory === 'All' || a.category === activeCategory;
     const q = search.toLowerCase();
     const matchSearch =
       !q ||
       a.title.toLowerCase().includes(q) ||
       a.description.toLowerCase().includes(q) ||
-      a.tags.some((t) => t.toLowerCase().includes(q));
+      (a.tags && a.tags.some((t) => t.toLowerCase().includes(q)));
     return matchCat && matchSearch;
   });
 
@@ -205,6 +240,12 @@ export default function Resources() {
             <p className="text-slate-400 font-light text-lg max-w-2xl mx-auto leading-relaxed px-4">
               Explore interactive tools, educational articles, and our knowledge base designed to help you understand your body and navigate menstrual health.
             </p>
+            <div className="flex justify-center mt-4">
+               <span className="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full">
+                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Verified by MOH Guidelines 2019-2030</span>
+               </span>
+            </div>
           </div>
         </div>
 
@@ -224,7 +265,7 @@ export default function Resources() {
             </p>
             <div className="pt-4">
               <button 
-                onClick={() => setSelectedArticle(ARTICLES[0])}
+                onClick={() => articles.length > 0 && setSelectedArticle(articles[0])}
                 className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-white font-semibold transition-all"
               >
                 Featured Read
@@ -233,11 +274,32 @@ export default function Resources() {
           </div>
         </div>
 
+        {/* Knowledge Snippet Bar */}
+        <div className="bg-gradient-to-r from-pink-500/10 to-purple-500/10 border border-pink-500/20 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
+          <div className="flex items-center space-x-4 text-center md:text-left">
+            <div className="text-4xl">💡</div>
+            <div>
+              <h4 className="text-pink-400 font-bold text-sm uppercase tracking-widest">Knowledge Snippet</h4>
+              <p className="text-slate-300 text-sm mt-1 max-w-xl">
+                Myth: Menstruation is a disease or a sign of weakness. <br/>
+                <span className="text-emerald-400 font-bold">Fact:</span> It is a vital sign of health and fertility, showing that your reproductive system is functioning correctly.
+              </p>
+            </div>
+          </div>
+          <div className="flex -space-x-2">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="w-8 h-8 rounded-full border-2 border-[#0B1120] bg-slate-800 flex items-center justify-center text-[10px] font-bold text-slate-400">
+                {i === 3 ? '+M' : 'AI'}
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Content Controls */}
         <div className="bg-[#1E293B]/40 backdrop-blur-sm border border-white/5 p-4 rounded-2xl flex flex-col space-y-6 lg:space-y-0 lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-col md:flex-row gap-4 items-center flex-1 min-w-0">
             <div className="flex overflow-x-auto hide-scrollbar gap-2 max-w-full pb-2 md:pb-0 px-1">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, NavLink, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Dashboard from './components/Dashboard';
 import CycleTracker from './components/CycleTracker';
 import Auth from './components/Auth';
-import Settings from './components/Settings';
+import Profile from './components/Profile';
 import Resources from './components/Resources';
+import Analytics from './components/Analytics';
+import Support from './components/Support';
 
 // Set up axios interceptor once
 axios.interceptors.request.use((config) => {
@@ -37,11 +39,13 @@ function MainLayout({ user, onLogout }) {
             </div>
           </div>
           <div className="space-x-6 text-sm font-medium flex items-center">
-            <Link to="/" className="text-gray-600 hover:text-pink-500 transition-colors duration-300">Dashboard</Link>
-            <Link to="/resources" className="text-gray-600 hover:text-pink-500 transition-colors duration-300">📖 Resources</Link>
-            <Link to="/settings" className="text-gray-600 hover:text-pink-500 transition-colors duration-300">Settings</Link>
-            <Link to="/track" className="bg-pink-100 text-pink-600 hover:bg-pink-200 px-5 py-2.5 rounded-full transition-all duration-300 shadow-sm">Track Cycle</Link>
-            <button onClick={handleLogout} className="text-red-400 hover:text-red-500 underline ml-4">Logout</button>
+            <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Dashboard</NavLink>
+            <NavLink to="/resources" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Resources</NavLink>
+            <NavLink to="/analytics" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Analytics</NavLink>
+            <NavLink to="/support" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Support</NavLink>
+            <NavLink to="/profile" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>Profile</NavLink>
+            <NavLink to="/track" className="bg-pink-500 text-white hover:bg-pink-600 px-6 py-2.5 rounded-full transition-all duration-300 shadow-lg hover:shadow-pink-200 ml-4 whitespace-nowrap">Track Cycle</NavLink>
+            <button onClick={handleLogout} className="text-gray-400 hover:text-red-500 transition-colors duration-300 text-[10px] uppercase tracking-widest font-bold ml-2">Logout</button>
           </div>
         </div>
       </nav>
@@ -50,7 +54,9 @@ function MainLayout({ user, onLogout }) {
           <Route path="/" element={<Dashboard user={user} />} />
           <Route path="/track" element={<CycleTracker />} />
           <Route path="/resources" element={<Resources />} />
-          <Route path="/settings" element={<Settings onLogout={handleLogout} />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/support" element={<Support />} />
+          <Route path="/profile" element={<Profile onLogout={handleLogout} />} />
         </Routes>
       </div>
     </div>

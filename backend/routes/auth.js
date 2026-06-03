@@ -77,4 +77,27 @@ router.delete('/account', authenticateToken, async (req, res) => {
     }
 });
 
+// Profile Management
+router.get('/profile', authenticateToken, async (req, res) => {
+    try {
+        const result = await db.query(`SELECT username, age, typical_cycle_length, health_goals FROM users WHERE id = $1`, [req.user.id]);
+        res.json(result.rows[0]);
+    } catch (err) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
+router.put('/profile', authenticateToken, async (req, res) => {
+    const { username, age, typical_cycle_length, health_goals } = req.body;
+    try {
+        await db.query(
+            `UPDATE users SET username = $1, age = $2, typical_cycle_length = $3, health_goals = $4 WHERE id = $5`,
+            [username, age, typical_cycle_length, health_goals, req.user.id]
+        );
+        res.json({ message: 'Profile updated successfully' });
+    } catch (err) {
+        res.status(500).json({ error: 'Database error' });
+    }
+});
+
 module.exports = { router, authenticateToken };
